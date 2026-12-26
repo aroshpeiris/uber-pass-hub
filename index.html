@@ -77,7 +77,7 @@ nav{grid-template-columns:repeat(6,1fr)}nav button{font-size:11px}
 <rect width="320" height="110" fill="#cfeee6"/><circle cx="260" cy="35" r="18" fill="#FFC21F"/><path d="M0 70h320v40H0z" fill="#7fc8c0"/><path d="M0 88h320v22H0z" fill="#1E2A32"/><path d="M10 99h300" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
 <path d="M45 88q6-30 0-52" stroke="#7a5230" stroke-width="5" fill="none"/><path d="M45 36q-25-8-32 10q18-12 32-10q-8-22-28-18q22 0 28 18q10-22 32-14q-20-2-32 14q25-6 30 12q-14-14-30-12" fill="#0F5C4A"/>
 <g fill="#1E2A32"><circle cx="135" cy="92" r="11"/><circle cx="195" cy="92" r="11"/></g><path d="M122 84q8-20 34-16l8 14h16l6-28h8l4 34-12 2q-10-14-20 4h-38z" fill="#0F5C4A"/><path d="M148 70l6-28 18 6 14 10-6 5-16-9-4 18z" fill="#1E2A32"/><circle cx="162" cy="33" r="10" fill="#FFC21F"/></svg>
-<div class="box"><b>Bike cost per km</b><table id="perkm"></table></div><div class="box"><div id="goalline"></div><progress id="goalbar" max="1" value="0"></progress></div><div class="box" id="service"></div><button id="bSheet">Open my Google Sheet</button><div class="box" id="todo"><h3>Finish setup</h3><div id="todotext"></div><button data-t="tSet">Open Settings</button></div><div class="plate">Net profit <span id="day"></span><b id="net">0.00</b></div>
+<div class="box"><b>Bike cost per km</b><table id="perkm"></table></div><div class="box"><div id="goalline"></div><progress id="goalbar" max="1" value="0"></progress></div><div class="box" id="service"></div><div class="box"><b id="sync"></b><button id="bSync">Sync now</button></div><div class="box"><b>Latest records</b><div id="latest"></div></div><button id="bSheet">Open my Google Sheet</button><div class="box" id="todo"><h3>Finish setup</h3><div id="todotext"></div><button data-t="tSet">Open Settings</button></div><div class="plate">Net profit <span id="day"></span><b id="net">0.00</b></div>
 <div class="box"><div class="road"><i id="paidbar"></i></div><div id="kmline"></div><table id="sum"></table>
 <div id="passline"></div><progress id="passbar" max="1" value="0"></progress></div>
 
@@ -121,6 +121,7 @@ nav{grid-template-columns:repeat(6,1fr)}nav button{font-size:11px}
 <label>Deductions LKR<input id="deductions" type="number" step="0.01"></label>
 <label>Your earnings LKR<input id="earnings" type="number" step="0.01"></label>
 </div>
+<label>Pickup (for the map)<input id="tpick" placeholder="e.g. Panadura bus stand"></label><label>Drop<input id="tdrop" placeholder="e.g. Moratuwa"></label>
 <button id="bTrip">Save trip</button>
 <div class="g">
 <button id="bPass">I bought this pass</button>
@@ -306,7 +307,7 @@ function addTrail(c) {
 function showHist() {
   const list = (store('rh_hires') || []).filter(h => h.date === $('hdate').value);
   $('hist').innerHTML = '';
-  $('daysum').textContent = list.length ? `${list.length} hires, ${list.reduce((t, h) => t + h.km, 0).toFixed(1)} km, LKR ${list.reduce((t, h) => t + Number(h.offer || 0), 0).toFixed(0)}` : 'No hires on this date.';
+  $('daysum').textContent = list.length ? `${list.length} hires, ${list.reduce((t, h) => t + h.km, 0).toFixed(1)} km, LKR ${list.reduce((t, h) => t + Number(h.offer || 0), 0).toFixed(0)}` : 'No routes on this date. Dates with routes: ' + ([...new Set((store('rh_hires') || []).map(h => h.date).filter(Boolean))].join(', ') || 'none yet. Add pickup and drop when saving a trip.');
   if (map) { dayLayer ||= L.layerGroup().addTo(map); dayLayer.clearLayers(); }
   const lines = [], buttons = [];
   const pick = i => {
@@ -320,6 +321,9 @@ function showHist() {
     b.textContent = `${h.at}  ${h.from || ''}${h.to ? ' → ' + h.to : ''}  ${h.km.toFixed(1)} km, LKR ${h.offer || '-'}`;
     b.onclick = () => pick(i);
     buttons.push(b); $('hist').append(b);
+    const x = document.createElement('button'); x.textContent = 'Delete route';
+    x.onclick = () => { if (confirm('Delete this route?')) { store('rh_hires', store('rh_hires').filter(y => JSON.stringify(y) !== JSON.stringify(h))); showHist(); } };
+    $('hist').append(x);
   });
   if (lines.length) map.fitBounds(L.featureGroup(lines).getBounds(), { padding: [30, 30], maxZoom: 14 });
 }
@@ -331,6 +335,7 @@ async function tripPath(row, p) {
     if (!a || !b) throw 0;
     const r = (await (await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=simplified&geometries=geojson`)).json()).routes[0];
     addHire({ at: row.time, date: row.date, from: p.pickup.split(',')[0], to: p.drop.split(',')[0], km: Number(row.km), offer: row.earnings, pts: [[a.lat, a.lng], [b.lat, b.lng]], geo: r.geometry.coordinates.map(([x, y]) => [y, x]) });
+    $('msg').textContent = 'Route added to the map';
   } catch { $('msg').textContent = 'Trip saved, but its places were not found on the map.'; }
 }
 function setPoints(list) {
@@ -391,7 +396,7 @@ function countUp(to) {
   frame = requestAnimationFrame(step);
 }
 function render() {
-  records(); fuelLog();
+  records(); latest(); fuelLog();
   extras();
   const missing = [['gkey', 'Gemini API key, only for screenshot scan. Typing and saving work without it.']].filter(([id]) => !$(id).value.trim());
   $('todo').hidden = !missing.length;
@@ -426,6 +431,11 @@ function meter() {
 // no Sheet URL: keep everything on this phone
 function local(body) {
   const list = JSON.parse(localStorage.getItem('rh_rows') || '[]');
+  if (body.action === 'delete') {
+    const i = list.findIndex(x => x.key === body.key);
+    if (i >= 0) list.splice(i, 1);
+    localStorage.setItem('rh_rows', JSON.stringify(list));
+  }
   if (body.action === 'save') {
     const r = body.row;
     const key = r.type === 'trip' ? [r.app, r.date, r.time, Number(r.km).toFixed(2)].join('|') : r.type + '|' + Date.now();
@@ -438,6 +448,13 @@ function local(body) {
 }
 async function api(body) {
   if (!$('url').value.trim()) return local(body);
+  try {
+    const d = await remote(body);
+    if (body.action !== 'scan') $('sync').textContent = '🟢 Google Sheet linked. Synced ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    return d;
+  } catch (e) { $('sync').textContent = '🔴 Sheet not reached: ' + e.message; throw e; }
+}
+async function remote(body) {
   if (!$('key').value) throw new Error('Add the app key, or clear the Sheet URL in Settings.');
   const res = await fetch($('url').value.trim(), { method: 'POST', body: JSON.stringify({ ...body, key: $('key').value }) });
   const d = await res.json();
@@ -471,6 +488,7 @@ async function run(fn) {
   buttons.forEach(b => b.disabled = false);
 }
 function fill(t) {
+  $('tpick').value = t.pickup || ''; $('tdrop').value = t.drop || '';
   scanPlaces = t.pickup && t.drop ? { pickup: t.pickup, drop: t.drop } : null;
   $('pickup').value = t.pickup || ''; $('drop').value = t.drop || '';
   for (const k of ['app','date','time','km','gross','deductions','earnings']) if (t[k] != null) $(k).value = t[k];
@@ -499,7 +517,11 @@ async function save(type) {
   if (type === 'trip' && editing) { editing = null; scanPlaces = null; $('bTrip').textContent = 'Save trip'; }
   $('msg').textContent = 'Saved';
   navigator.vibrate?.(60);
-  if (type === 'trip' && scanPlaces) { tripPath(row, scanPlaces); scanPlaces = null; }
+  if (type === 'trip') {
+    const p = { pickup: $('tpick').value.trim(), drop: $('tdrop').value.trim() };
+    $('tpick').value = $('tdrop').value = ''; scanPlaces = null;
+    if (p.pickup && p.drop) tripPath(row, p);
+  }
   if (type === 'odo') { $('start').value = $('end').value = ''; meter(); }
   if (type === 'trip' && queue.length) { fill(queue.shift()); $('msg').textContent = 'Saved. Check the next trip.'; }
   render();
@@ -537,20 +559,29 @@ function records() {
   const box = $('recs'), list = rows.filter(r => r.date === $('date').value);
   box.innerHTML = '';
   if (!list.length) return box.textContent = 'Nothing saved on this date.';
-  if (!onPhone()) return box.textContent = 'You use a Google Sheet. Edit or delete rows there.';
   list.forEach(r => addRow(box, r.type === 'trip' ? `${r.time} ${r.app}, ${r.km} km, LKR ${r.earnings}` : r.type === 'pass' ? `Pass LKR ${r.pass_cost}` : `Meter ${r.gross} to ${r.deductions}`, [
-    ...(r.type === 'trip' ? [['Edit', () => {
+    ...(r.type === 'trip' && onPhone() ? [['Edit', () => {
       editing = r.key;
       for (const k of ['app', 'date', 'time', 'km', 'gross', 'deductions', 'earnings']) $(k).value = r[k];
       const o = [...$('pass').options].find(o => o.value.startsWith(r.pass + '|')); if (o) $('pass').value = o.value;
       scanPlaces = null; $('bTrip').textContent = 'Update trip'; $('km').scrollIntoView();
     }]] : []),
-    ['Delete', () => {
-      if (!confirm('Delete this record?')) return;
-      rows = rows.filter(x => x.key !== r.key); localStorage.setItem('rh_rows', JSON.stringify(rows));
-      if (editing === r.key) { editing = null; $('bTrip').textContent = 'Save trip'; }
-      render();
-    }]]));
+    ['Delete', () => remove(r)]]));
+}
+const label = r => r.type === 'trip' ? `${r.date} ${r.time} ${r.app}, LKR ${r.earnings}` : r.type === 'pass' ? `${r.date} pass LKR ${r.pass_cost}` : `${r.date} meter ${r.gross} to ${r.deductions}`;
+function remove(r) {
+  if (!confirm('Delete this record?')) return;
+  run(async () => {
+    rows = (await api({ action: 'delete', key: r.key })).rows;
+    if (rows.some(x => x.key === r.key)) throw new Error('Not deleted. Update Code.gs in Apps Script.');
+    if (editing === r.key) { editing = null; $('bTrip').textContent = 'Save trip'; }
+    $('msg').textContent = 'Deleted'; render();
+  });
+}
+function latest() {
+  const box = $('latest'); box.innerHTML = rows.length ? '' : 'Nothing saved yet.';
+  rows.slice(-5).reverse().forEach(r => addRow(box, label(r), [['Delete', () => remove(r)]]));
+  if (onPhone()) $('sync').textContent = '⚪ Google Sheet not linked. Saved on this phone only.';
 }
 // real km/L: distance between two full tanks / all litres added after the first one
 function mileage(list) {
@@ -599,6 +630,7 @@ $('rfile').onchange = async () => {
     location.reload();
   } catch { $('msg').textContent = 'That file is not a LabaRide backup.'; }
 };
+$('bSync').onclick = () => run(async () => { rows = (await api({ action: 'list' })).rows; $('msg').textContent = onPhone() ? 'Add a Sheet URL in Settings to link.' : 'Synced'; render(); });
 render();
 run(async () => { rows = (await api({ action: 'list' })).rows; $('msg').textContent = ''; render(); });
 </script></body></html>
