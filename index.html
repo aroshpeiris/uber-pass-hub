@@ -73,11 +73,8 @@ nav{grid-template-columns:repeat(6,1fr)}nav button{font-size:11px}
 </style>
 <meta name="theme-color" content="#0F5C4A"></head><body>
 <h2>LabaRide</h2>
-<section id="tHome" class="on"><svg class="hero" viewBox="0 0 320 110" style="width:100%;height:auto;stroke:none" role="img" aria-label="Rider on a scooter by the sea">
-<rect width="320" height="110" fill="#cfeee6"/><circle cx="260" cy="35" r="18" fill="#FFC21F"/><path d="M0 70h320v40H0z" fill="#7fc8c0"/><path d="M0 88h320v22H0z" fill="#1E2A32"/><path d="M10 99h300" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
-<path d="M45 88q6-30 0-52" stroke="#7a5230" stroke-width="5" fill="none"/><path d="M45 36q-25-8-32 10q18-12 32-10q-8-22-28-18q22 0 28 18q10-22 32-14q-20-2-32 14q25-6 30 12q-14-14-30-12" fill="#0F5C4A"/>
-<g fill="#1E2A32"><circle cx="135" cy="92" r="11"/><circle cx="195" cy="92" r="11"/></g><path d="M122 84q8-20 34-16l8 14h16l6-28h8l4 34-12 2q-10-14-20 4h-38z" fill="#0F5C4A"/><path d="M148 70l6-28 18 6 14 10-6 5-16-9-4 18z" fill="#1E2A32"/><circle cx="162" cy="33" r="10" fill="#FFC21F"/></svg>
-<div class="box"><b>Bike cost per km</b><table id="perkm"></table></div><div class="box"><div id="goalline"></div><progress id="goalbar" max="1" value="0"></progress></div><div class="box" id="service"></div><div class="box"><b id="sync"></b><button id="bSync">Sync now</button></div><div class="box"><b>Latest records</b><div id="latest"></div></div><button id="bSheet">Open my Google Sheet</button><div class="box" id="todo"><h3>Finish setup</h3><div id="todotext"></div><button data-t="tSet">Open Settings</button></div><div class="plate">Net profit <span id="day"></span><b id="net">0.00</b></div>
+<section id="tHome" class="on"><div class="box" id="todo"><h3>Finish setup</h3><div id="todotext"></div><button data-t="tSet">Open Settings</button></div><div class="plate">Net profit <span id="day"></span><b id="net">0.00</b></div>
+<div class="box"><b id="mname"></b><table id="month"></table></div><div class="box"><div id="goalline"></div><progress id="goalbar" max="1" value="0"></progress></div>
 <div class="box"><div class="road"><i id="paidbar"></i></div><div id="kmline"></div><table id="sum"></table>
 <div id="passline"></div><progress id="passbar" max="1" value="0"></progress></div>
 
@@ -90,7 +87,7 @@ nav{grid-template-columns:repeat(6,1fr)}nav button{font-size:11px}
 <div class="box"><b>Average earnings by weekday</b><div id="week"></div></div>
 <div class="box"><b>Earnings by hour</b><div class="heat" id="heat"></div></div>
 <div class="box"><table id="stats"></table></div>
-<label>Daily net target LKR<input id="goal" type="number" value="2000"></label><button id="bCsv">Download data (CSV)</button></section>
+<label>Daily net target LKR<input id="goal" type="number" value="2000"></label><button id="bCsv">Download data (CSV)</button><div class="box"><b>Bike cost per km</b><table id="perkm"></table></div></section>
 <section id="tMap"><h3>Check a hire</h3><svg class="art" viewBox="0 0 320 80" role="img" aria-label="Route between two pins"><rect width="320" height="80" rx="14" fill="#dff3ea"/><path d="M50 60C110 0 180 90 265 28" stroke="#1E2A32" stroke-width="7" fill="none" stroke-dasharray="14 8"/><circle cx="50" cy="60" r="11" fill="#0F5C4A"/><circle cx="265" cy="28" r="11" fill="#b3261e"/></svg><label class="scan"><b>Scan a hire screenshot</b><input id="hfile" type="file" accept="image/*"></label>
 <div class="box"><label>Pickup place<input id="pickup" placeholder="e.g. Panadura bus stand"></label><label>Drop place<input id="drop" placeholder="e.g. Moratuwa"></label><button id="bFind">Show on map</button></div>
 <div id="map"></div>
@@ -133,7 +130,7 @@ nav{grid-template-columns:repeat(6,1fr)}nav button{font-size:11px}
 <label>End meter<input id="end" type="number" step="0.1" inputmode="decimal"></label></div>
 <div id="meterline" role="status">Enter the start reading before your first ride.</div>
 <button id="bOdo">Save meter readings</button></div><div class="box"><b>Petrol log</b><div class="g"><label>Meter reading<input id="fodo" type="number" step="0.1" inputmode="decimal"></label><label>Litres<input id="flit" type="number" step="0.01" inputmode="decimal"></label></div>
-<label>Tank<select id="ffull"><option value="1">Filled to full</option><option value="">Not full</option></select></label><button id="bFuel">Save petrol fill</button><div id="fsum"></div><button id="bUse" hidden>Use this km/L</button><div id="flist"></div></div></section>
+<label>Tank<select id="ffull"><option value="1">Filled to full</option><option value="">Not full</option></select></label><button id="bFuel">Save petrol fill</button><div id="fsum"></div><button id="bUse" hidden>Use this km/L</button><div id="flist"></div></div><div class="box" id="service"></div></section>
 <section id="tSet"><h3>Settings</h3><div class="box">
 <label>Google Sheet URL (optional, leave empty)<input id="url"></label>
 <label>Google Sheet link (to view it)<input id="sheet" placeholder="https://docs.google.com/spreadsheets/..."></label>
@@ -147,7 +144,7 @@ nav{grid-template-columns:repeat(6,1fr)}nav button{font-size:11px}
 <label>Every km<input id="svckm" type="number" value="2500"></label>
 <label>Meter at last service<input id="lastsvc" type="number"></label></div><p>Parts not included in your service. Leave blank if unknown.</p><div class="g"><label>Tyres: LKR<input id="tyrec" type="number"></label><label>lasts km<input id="tyrek" type="number"></label></div><div class="g"><label>Drive belt: LKR<input id="beltc" type="number"></label><label>lasts km<input id="beltk" type="number"></label></div><div class="g"><label>Brake parts: LKR<input id="brakec" type="number"></label><label>lasts km<input id="brakek" type="number"></label></div><div class="g"><label>Battery and repairs: LKR<input id="otherc" type="number"></label><label>lasts km<input id="otherk" type="number"></label></div><div class="g">
 </div></div><div class="box"><b>My bike</b><label>Bike name<input id="bike" value="Honda Dio"></label><label>Tank size, litres<input id="tank" type="number" step="0.1" value="5.3"></label><div id="range2"></div></div>
-<div class="box"><b>Backup</b><button id="bBack">Download backup</button><label>Restore from a backup file<input id="rfile" type="file" accept=".json,application/json"></label></div></section>
+<div class="box"><b>Backup</b><button id="bBack">Download backup</button><label>Restore from a backup file<input id="rfile" type="file" accept=".json,application/json"></label></div><div class="box"><b id="sync"></b><button id="bSync">Sync now</button></div><button id="bSheet">Open my Google Sheet</button></section>
 <div id="msg" role="status"></div>
 <nav><button data-t="tHome" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><br>Home</button><button data-t="tStats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><br>Stats</button><button data-t="tAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><br>Add trip</button><button data-t="tMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><br>Map</button><button data-t="tMeter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg><br>Meter</button><button data-t="tSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><br>Settings</button></nav>
 
@@ -396,7 +393,7 @@ function countUp(to) {
   frame = requestAnimationFrame(step);
 }
 function render() {
-  records(); latest(); fuelLog();
+  records(); latest(); fuelLog(); monthCard();
   extras();
   const missing = [['gkey', 'Gemini API key, only for screenshot scan. Typing and saving work without it.']].filter(([id]) => !$(id).value.trim());
   $('todo').hidden = !missing.length;
@@ -432,7 +429,7 @@ function meter() {
 function local(body) {
   const list = JSON.parse(localStorage.getItem('rh_rows') || '[]');
   if (body.action === 'delete') {
-    const i = list.findIndex(x => x.key === body.key);
+    const i = list.findIndex(x => x.key === body.id);
     if (i >= 0) list.splice(i, 1);
     localStorage.setItem('rh_rows', JSON.stringify(list));
   }
@@ -572,15 +569,21 @@ const label = r => r.type === 'trip' ? `${r.date} ${r.time} ${r.app}, LKR ${r.ea
 function remove(r) {
   if (!confirm('Delete this record?')) return;
   run(async () => {
-    rows = (await api({ action: 'delete', key: r.key })).rows;
+    rows = (await api({ action: 'delete', id: r.key })).rows;
     if (rows.some(x => x.key === r.key)) throw new Error('Not deleted. Update Code.gs in Apps Script.');
     if (editing === r.key) { editing = null; $('bTrip').textContent = 'Save trip'; }
     $('msg').textContent = 'Deleted'; render();
   });
 }
+function monthCard() {
+  const ym = $('date').value.slice(0, 7), list = rows.filter(r => r.date.startsWith(ym));
+  const d = [...new Set(list.map(r => r.date))].map(day => calc(list.filter(r => r.date === day), cfg()));
+  const sum = k => d.reduce((t, x) => t + x[k], 0);
+  $('mname').textContent = new Date(ym + '-01').toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  $('month').innerHTML = [['Month earnings', 'LKR ' + sum('earn').toFixed(2)], ['Month net profit', 'LKR ' + sum('net').toFixed(2)], ['Trips', sum('n')]]
+    .map(([k, v]) => `<tr><td>${k}<td>${v}`).join('');
+}
 function latest() {
-  const box = $('latest'); box.innerHTML = rows.length ? '' : 'Nothing saved yet.';
-  rows.slice(-5).reverse().forEach(r => addRow(box, label(r), [['Delete', () => remove(r)]]));
   if (onPhone()) $('sync').textContent = '⚪ Google Sheet not linked. Saved on this phone only.';
 }
 // real km/L: distance between two full tanks / all litres added after the first one
