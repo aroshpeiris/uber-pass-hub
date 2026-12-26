@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LabaRide</title>
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0F5C4A"></head><body>
+<h2>LabaRide</h2>
+<button id="gear" data-t="tSet" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+<section id="tHome" class="on"><svg class="hero" viewBox="0 0 320 110" style="width:100%;height:auto;stroke:none" role="img" aria-label="Rider on a scooter by the sea">
+<rect width="320" height="110" fill="#cfeee6"/><circle cx="260" cy="35" r="18" fill="#FFC21F"/><path d="M0 70h320v40H0z" fill="#7fc8c0"/><path d="M0 88h320v22H0z" fill="#1E2A32"/><path d="M10 99h300" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
+<path d="M45 88q6-30 0-52" stroke="#7a5230" stroke-width="5" fill="none"/><path d="M45 36q-25-8-32 10q18-12 32-10q-8-22-28-18q22 0 28 18q10-22 32-14q-20-2-32 14q25-6 30 12q-14-14-30-12" fill="#0F5C4A"/>
+<g fill="#1E2A32"><circle cx="135" cy="92" r="11"/><circle cx="195" cy="92" r="11"/></g><path d="M122 84q8-20 34-16l8 14h16l6-28h8l4 34-12 2q-10-14-20 4h-38z" fill="#0F5C4A"/><path d="M148 70l6-28 18 6 14 10-6 5-16-9-4 18z" fill="#1E2A32"/><circle cx="162" cy="33" r="10" fill="#FFC21F"/></svg>
+<div class="box"><b>Bike cost per km</b><table id="perkm"></table></div><div class="box"><div id="goalline"></div><progress id="goalbar" max="1" value="0"></progress></div><div class="box" id="service"></div><div class="box" id="todo"><h3>Finish setup</h3><div id="todotext"></div><button data-t="tSet">Open Settings</button></div><div class="plate">Net profit <span id="day"></span><b id="net">0.00</b></div>
+<div class="box"><div class="road"><i id="paidbar"></i></div><div id="kmline"></div><table id="sum"></table>
+<div id="passline"></div><progress id="passbar" max="1" value="0"></progress></div>
+
+
+</section>
+<section id="tStats"><h3>Analysis</h3><svg class="art" viewBox="0 0 320 80" role="img" aria-label="Rising profit chart"><rect width="320" height="80" rx="14" fill="#dff3ea"/><path d="M20 65h60V50H20zM90 65h60V38H90zM160 65h60V28h-60zM230 65h60V14h-60z" fill="#7fc8c0"/><path d="M30 46l80-14 70-10 100-16" stroke="#0F5C4A" stroke-width="4" fill="none"/><circle cx="280" cy="6" r="6" fill="#FFC21F"/></svg><select id="range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
+<select id="metric" aria-label="Chart shows"><option value="net">Net profit</option><option value="earn">Earnings</option><option value="total">Km</option></select>
+<div class="k" id="kpis"></div><div class="box"><b>Insights</b><ul id="tips"></ul></div>
+<div class="box"><div id="total"></div><div class="bars" id="bars" role="img" aria-label="Net profit per day"></div></div><div class="box"><b>Where earnings go</b><div id="donut" role="img" aria-label="Cost split"></div><div class="key" id="key2"></div></div>
+<div class="box"><b>Average earnings by weekday</b><div id="week"></div></div>
+<div class="box"><b>Earnings by hour</b><div class="heat" id="heat"></div></div>
+<div class="box"><table id="stats"></table></div>
+<label>Daily net target LKR<input id="goal" type="number" value="2000"></label><button id="bCsv">Download data (CSV)</button></section>
+<section id="tMap"><h3>Check a hire</h3><svg class="art" viewBox="0 0 320 80" role="img" aria-label="Route between two pins"><rect width="320" height="80" rx="14" fill="#dff3ea"/><path d="M50 60C110 0 180 90 265 28" stroke="#1E2A32" stroke-width="7" fill="none" stroke-dasharray="14 8"/><circle cx="50" cy="60" r="11" fill="#0F5C4A"/><circle cx="265" cy="28" r="11" fill="#b3261e"/></svg><label class="scan"><b>Scan a hire screenshot</b>Fills the offer, pickup and drop.<input id="hfile" type="file" accept="image/*"></label>
+<div id="map"></div>
+<div class="g"><button id="bLive">Show my location</button><button id="bClear">Clear path</button></div>
+<div class="box"><label>Offered earnings LKR<input id="offer" type="number" inputmode="decimal"></label><p id="route" role="status">Tap the map for pickup, then tap again for drop.</p><button id="bKeep">Save to hire history</button></div>
+<div class="box"><b>Ride trail today</b><div id="trail">Tap "Show my location" to start.</div></div>
+<div class="box"><b>Hire history</b><div id="hist"></div></div></section>
+<section id="tAdd"><h3>Add a trip</h3><svg class="art" viewBox="0 0 320 80" role="img" aria-label="Phone scanning a receipt"><rect width="320" height="80" rx="14" fill="#dff3ea"/><rect x="135" y="8" width="50" height="66" rx="8" fill="#1E2A32"/><rect x="141" y="16" width="38" height="50" fill="#fff"/><path d="M147 26h26M147 36h18M147 46h26" stroke="#0F5C4A" stroke-width="4"/><path d="M115 40h90" stroke="#FFC21F" stroke-width="4"/></svg>
+<label class="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Scan a screenshot</b>Pick an Uber or PickMe trip screenshot and the fields fill in for you.<input id="file" type="file" accept="image/*"></label>
+<img id="preview" alt="The screenshot you picked" hidden>
+<details class="box"><summary>How auto-fill works</summary><ol>
+<li>In Uber or PickMe, open one trip and take a screenshot.</li>
+<li>Tap <b>Scan a screenshot</b> above and pick it.</li>
+<li>Wait for the fields to fill, compare them with the picture, then tap <b>Save trip</b>.</li></ol></details>
+<div class="box">
+<div class="g">
+<label>App<select id="app"><option>Uber</option><option>PickMe</option></select></label>
+<label>Pass<select id="pass">
+<option value="u4200|410|4200">4,200 earnings: 410</option>
+<option value="u1400|139|1400">1,400 earnings: 139</option>
+<option value="u24|129|0">24 hr: 129</option>
+<option value="u72|360|0">72 hr: 360</option>
+<option value="none|0|0">No pass</option></select></label>
+<label>Date<input id="date" type="date"></label>
+<label>Time<input id="time" type="time"></label>
+<label>Distance km<input id="km" type="number" step="0.01"></label>
+<label>Gross LKR<input id="gross" type="number" step="0.01"></label>
+<label>Deductions LKR<input id="deductions" type="number" step="0.01"></label>
+<label>Your earnings LKR<input id="earnings" type="number" step="0.01"></label>
+</div>
+<button id="bTrip">Save trip</button>
+<div class="g">
+<button id="bPass">I bought this pass</button>
+</div>
+</div></section>
+<section id="tMeter"><h3>Bike meter</h3><svg class="art" viewBox="0 0 320 80" role="img" aria-label="Speedometer"><rect width="320" height="80" rx="14" fill="#dff3ea"/><path d="M110 70a50 50 0 0 1 100 0" stroke="#1E2A32" stroke-width="10" fill="none"/><path d="M160 70l30-34" stroke="#b3261e" stroke-width="5"/><circle cx="160" cy="70" r="8" fill="#FFC21F"/></svg>
+<div class="box meter"><div class="g">
+<label>Start meter<input id="start" type="number" step="0.1" inputmode="decimal"></label>
+<label>End meter<input id="end" type="number" step="0.1" inputmode="decimal"></label></div>
+<div id="meterline" role="status">Enter the start reading before your first ride.</div>
+<button id="bOdo">Save meter readings</button></div></section>
+<section id="tSet"><h3>Settings</h3><div class="box">
+<label>Apps Script /exec URL<input id="url"></label>
+<label>App key (your own password)<input id="key" type="password"></label>
+<label>Gemini API key (for screenshot scan)<input id="gkey" type="password" autocomplete="off"></label>
+<p>Get a key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. It stays on this phone.</p>
+<div class="g">
+<label>Petrol LKR/L<input id="price" type="number" value="394"></label>
+<label>Dio km/L<input id="kmpl" type="number" value="45"></label>
+<label>Service LKR<input id="svc" type="number" value="12000"></label>
+<label>Every km<input id="svckm" type="number" value="2500"></label>
+<label>Meter at last service<input id="lastsvc" type="number"></label></div><p>Parts not included in your service. Leave blank if unknown.</p><div class="g"><label>Tyres: LKR<input id="tyrec" type="number"></label><label>lasts km<input id="tyrek" type="number"></label></div><div class="g"><label>Drive belt: LKR<input id="beltc" type="number"></label><label>lasts km<input id="beltk" type="number"></label></div><div class="g"><label>Brake parts: LKR<input id="brakec" type="number"></label><label>lasts km<input id="brakek" type="number"></label></div><div class="g"><label>Battery and repairs: LKR<input id="otherc" type="number"></label><label>lasts km<input id="otherk" type="number"></label></div><div class="g">
+</div></div></section>
+<div id="msg" role="status"></div>
+<nav><button data-t="tHome" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><br>Home</button><button data-t="tStats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><br>Stats</button><button data-t="tAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><br>Add trip</button><button data-t="tMap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><br>Map</button><button data-t="tMeter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg><br>Meter</button></nav>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script></body></html>
