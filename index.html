@@ -160,6 +160,9 @@ body::before{content:"";position:fixed;inset:-30px;z-index:-1;background:var(--p
 <label>Every km<input id="svckm" type="number" value="2500"></label>
 <label>Meter at last service<input id="lastsvc" type="number"></label></div><p>Parts not included in your service. Leave blank if unknown.</p><div class="g"><label>Tyres: LKR<input id="tyrec" type="number"></label><label>lasts km<input id="tyrek" type="number"></label></div><div class="g"><label>Drive belt: LKR<input id="beltc" type="number"></label><label>lasts km<input id="beltk" type="number"></label></div><div class="g"><label>Brake parts: LKR<input id="brakec" type="number"></label><label>lasts km<input id="brakek" type="number"></label></div><div class="g"><label>Battery and repairs: LKR<input id="otherc" type="number"></label><label>lasts km<input id="otherk" type="number"></label></div><div class="g">
 </div></div><div class="box"><b>My bike</b><label>Bike name<input id="bike" value="Honda Dio"></label><label>Tank size, litres<input id="tank" type="number" step="0.1" value="5.3"></label><div id="range2"></div></div>
+<div class="box"><b>Old data and reset</b>
+<label>Import old records (old-data-backup.json)<input id="ofile" type="file" accept=".json,application/json"></label>
+<button id="bWipe" style="background:var(--stop);color:#fff">Erase all records</button></div>
 <div class="box"><b>Backup</b><button id="bBack">Download backup</button><label>Restore from a backup file<input id="rfile" type="file" accept=".json,application/json"></label></div><div class="box"><b id="sync"></b><button id="bSync">Sync now</button></div><button id="bSheet">Open my Google Sheet</button></section>
 <div id="msg" role="status"></div>
 <nav><button data-t="tHome" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><br>Home</button><button data-t="tStats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><br>Stats</button><button data-t="tAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><br>Add trip</button><button data-t="tMeter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg><br>Meter</button><button data-t="tSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><br>Settings</button></nav>
@@ -305,6 +308,12 @@ function local(body) {
   if (body.action === 'delete') {
     const i = list.findIndex(x => x.key === body.id);
     if (i >= 0) list.splice(i, 1);
+    localStorage.setItem('rh_rows', JSON.stringify(list));
+  }
+  if (body.action === 'clear') { list.length = 0; localStorage.setItem('rh_rows', '[]'); }
+  if (body.action === 'import') {
+    const have = new Set(list.map(x => x.key));
+    list.push(...body.rows.filter(x => !have.has(x.key)));
     localStorage.setItem('rh_rows', JSON.stringify(list));
   }
   if (body.action === 'save') {
@@ -584,6 +593,32 @@ $('bgfile').onchange = async () => {
   } catch { $('msg').textContent = 'Could not use that photo.'; }
 };
 background();
+$('bWipe').onclick = () => {
+  if (!confirm(`Erase all records, petrol log${onPhone() ? '' : ' and every row in the Google Sheet'}? A backup downloads first.`)) return;
+  run(async () => {
+    rows = (await api({ action: 'list' })).rows;
+    const data = { rh_rows: JSON.stringify(rows), rh_fuel: localStorage.getItem('rh_fuel') || '[]' };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    a.download = `labaride-before-erase-${now.slice(0, 10)}.json`; a.click();
+    rows = (await api({ action: 'clear' })).rows;
+    if (rows.length) throw new Error('Sheet not cleared. Update Code.gs and deploy a new version.');
+    ['rh_fuel', 'rh_hires', 'rh_trail', 'rh_meter'].forEach(k => localStorage.removeItem(k));
+    $('start').value = $('end').value = ''; render(); $('msg').textContent = 'All records erased';
+  });
+};
+$('ofile').onchange = () => run(async () => {
+  const file = $('ofile').files[0];
+  if (!file) return;
+  $('ofile').value = '';
+  const old = JSON.parse(JSON.parse(await file.text()).rh_rows || '[]');
+  if (!old.length) throw new Error('No records in that file.');
+  rows = (await api({ action: 'import', rows: old })).rows;
+  const have = new Set(rows.map(r => r.key));
+  if (!old.every(r => have.has(r.key))) throw new Error('Not imported. Update Code.gs and deploy a new version.');
+  pickDay(old.map(r => r.date).sort().pop());
+  $('msg').textContent = `${old.length} old records are in the app`;
+});
 render();
 run(async () => { rows = (await api({ action: 'list' })).rows; $('msg').textContent = ''; render(); });
 document.addEventListener('gesturestart', e => e.preventDefault());
