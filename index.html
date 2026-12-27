@@ -92,8 +92,8 @@ body::before{content:"";position:fixed;inset:-30px;z-index:-1;background:var(--p
 <label>Start meter<input id="start" type="number" step="0.1" inputmode="decimal"></label>
 <label>End meter<input id="end" type="number" step="0.1" inputmode="decimal"></label></div>
 <div id="meterline" role="status">Enter the start reading before your first ride.</div>
-<label>Today I rode<select id="use"><option value="work">For hires</option><option value="private">Private only, no hires</option></select></label>
-<label>Private km in a hire day (optional)<input id="pkm" type="number" step="0.1" inputmode="decimal"></label>
+<label>Today I rode<select id="use"><option value="work">Hires only</option><option value="mix">Hires + personal trips</option><option value="private">Personal only, no hires</option></select></label>
+<label id="pkml" hidden>Personal km today<input id="pkm" type="number" step="0.1" inputmode="decimal"></label>
 <button id="bOdo">Save meter readings</button></div>
 <div class="streak"><div><b id="smsg"></b><span id="ssub"></span></div><i id="snum">0</i></div>
 <div class="box" id="todo"><h3>Finish setup</h3><div id="todotext"></div><button data-t="tSet">Open Settings</button></div><div class="box"><div id="mgoaltext"></div><progress id="mgoalbar" max="1" value="0"></progress></div>
@@ -379,11 +379,12 @@ async function save(type) {
     const start = num('start'), end = num('end');
     if (!start || end <= start) throw new Error('Enter both readings. End must be higher than start.');
     // odo rows reuse the gross/deductions columns for start/end, so the Sheet needs no new columns
-    const priv = $('use').value === 'private' ? end - start : num('pkm');
+    if ($('use').value === 'mix' && !num('pkm')) throw new Error('Enter your personal km.');
+    const priv = $('use').value === 'private' ? end - start : $('use').value === 'mix' ? num('pkm') : 0;
     if (priv > end - start) throw new Error('Private km is more than the distance ridden.');
     // odo rows keep private km in the earnings column, so the Sheet needs no new column
     Object.assign(row, { km: end - start, gross: start, deductions: end, earnings: priv });
-    $('pkm').value = ''; $('use').value = 'work';
+    $('pkm').value = ''; $('use').value = 'work'; $('pkml').hidden = true;
   }
   rows = (await api({ action: 'save', row, replace: type === 'trip' ? editing : null })).rows;
   if (type === 'trip' && editing) { editing = null; $('bTrip').textContent = 'Save trip'; }
@@ -573,6 +574,7 @@ $('rfile').onchange = async () => {
   } catch { $('msg').textContent = 'That file is not a LabaRide backup.'; }
 };
 $('bSync').onclick = () => run(async () => { rows = (await api({ action: 'list' })).rows; $('msg').textContent = onPhone() ? 'Add a Sheet URL in Settings to link.' : 'Synced'; render(); });
+$('use').onchange = () => { $('pkml').hidden = $('use').value !== 'mix'; };
 $('cprev').onclick = () => shiftMonth(-1); $('cnext').onclick = () => shiftMonth(1);
 $('bgfile').onchange = async () => {
   try {
