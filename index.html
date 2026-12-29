@@ -102,7 +102,8 @@ body::before{content:"";position:fixed;inset:-30px;z-index:-1;background:var(--p
 <button id="bOdo">Save meter readings</button></div>
 <div class="streak"><div><b id="smsg"></b><span id="ssub"></span></div><i id="snum">0</i></div>
 <div class="box" id="todo"><h3>Finish setup</h3><div id="todotext"></div><button data-t="tSet">Open Settings</button></div><div class="box"><b>Money check</b><table id="money"></table>
-<div class="g"><label>Wallet app<select id="wapp"><option>Uber</option><option>PickMe</option></select></label><label>Balance shown there now<input id="wbal" type="number" step="0.01" inputmode="decimal"></label></div><button id="bWal">Set wallet balance</button></div>
+<div class="g"><label>Wallet app<select id="wapp"><option>Uber</option><option>PickMe</option></select></label><label>Plus or minus<select id="wsign"><option value="1">Plus (+)</option><option value="-1">Minus (−)</option></select></label></div>
+<div><label>Balance shown there now<input id="wbal" type="number" step="0.01" inputmode="decimal"></label></div><button id="bWal">Set wallet balance</button></div>
 <div class="box"><div id="mgoaltext"></div><progress id="mgoalbar" max="1" value="0"></progress></div>
 <div class="box"><b id="mname"></b><table id="month"></table></div><div class="box"><div id="goalline"></div><progress id="goalbar" max="1" value="0"></progress></div>
 <div class="box"><div class="road"><i id="paidbar"></i></div><div id="kmline"></div><table id="sum"></table>
@@ -671,10 +672,13 @@ $('ofile').onchange = () => run(async () => {
   $('msg').textContent = `${old.length} old records are in the app`;
 });
 const report = send => run(async () => {
+  $('report').textContent = '';
+  try {
   await api({ action: 'config', config: settings() });
   const d = await api({ action: 'report', month: $('date').value.slice(0, 7), send });
   if (!d.report) throw new Error('Update Code.gs and deploy a new version.');
   $('report').textContent = d.report; $('msg').textContent = send ? `Report sent to ${$('email').value}` : '';
+  } catch (e) { $('report').textContent = 'Error: ' + e.message; throw e; } // stays on screen so it can be read
 });
 $('bShow').onclick = () => report(false); $('bMail').onclick = () => report(true);
 $('bRem').onclick = () => run(async () => {
@@ -715,7 +719,7 @@ $('bAI').onclick = () => run(async () => {
 $('bWal').onclick = () => {
   if ($('wbal').value === '') return $('msg').textContent = 'Type the balance first. It can be a minus number.';
   const at = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace('T', ' ');
-  localStorage.setItem('rh_wallet_' + $('wapp').value, JSON.stringify({ bal: num('wbal'), at }));
+  localStorage.setItem('rh_wallet_' + $('wapp').value, JSON.stringify({ bal: Math.abs(num('wbal')) * Number($('wsign').value || 1), at }));
   $('wbal').value = ''; render(); $('msg').textContent = 'Wallet balance set';
 };
 $('bNewPass').onclick = () => {
