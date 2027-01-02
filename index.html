@@ -86,24 +86,29 @@ body::before{content:"";position:fixed;inset:-30px;z-index:-1;background:var(--p
 #rings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 #rings i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:radial-gradient(var(--bg) 61%,#0000 62%),conic-gradient(var(--go) calc(var(--p)*360deg),#ffffff1f 0);font-style:normal}
 #rings b{font-size:17px}#rings span{display:block;font-size:11px;color:var(--mute);margin-top:4px}
+.g>label,.g>div{min-width:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;height:48px}
+#aside td+td{text-align:right;padding-left:8px}
+.donut{width:200px;height:200px;border-radius:50%;margin:14px auto;-webkit-mask:radial-gradient(circle,#0000 56%,#000 57%);mask:radial-gradient(circle,#0000 56%,#000 57%)}
+#dnote{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:auto;white-space:nowrap;margin:0;min-height:36px;padding:4px 14px;font-size:12px;z-index:5}#dnote[hidden]{display:none}
 </style>
 <meta name="theme-color" content="#0F5C4A"></head><body>
 <h2>Rider Earn Hub</h2>
 <section id="tHome" class="on"><div class="top"><div class="av" id="av">L</div><div><small id="hello"></small><b id="who"></b></div><button data-t="tAdd">+ Trip</button></div>
 <div id="week7"></div><div class="plate" id="gauge">Net profit <span id="day"></span><b id="net">0.00</b></div>
 <div class="trio"><div><b id="tn">0</b><span>Trips</span></div><div><b id="tkm">0</b><span>Km</span></div><div><b id="trk">-</b><span>Rs per km</span></div></div>
-<div class="box"><div id="rings"></div><button id="bNewPass">New Uber pass started</button></div>
+<div class="box"><div id="rings"></div><button id="bNewPass">I bought an Uber pass</button><div id="passnote"></div></div>
 <div class="box meter"><b id="mday"></b><div class="g">
 <label>Start meter<input id="start" type="number" step="0.1" inputmode="decimal"></label>
 <label>End meter<input id="end" type="number" step="0.1" inputmode="decimal"></label></div>
 <div id="meterline" role="status">Enter the start reading before your first ride.</div>
-<label>Today I rode<select id="use"><option value="work">Hires only</option><option value="mix">Hires + personal trips</option><option value="private">Personal only, no hires</option></select></label>
-<label id="pkml" hidden>Personal km today<input id="pkm" type="number" step="0.1" inputmode="decimal"></label>
 <button id="bOdo">Save meter readings</button></div>
 <div class="streak"><div><b id="smsg"></b><span id="ssub"></span></div><i id="snum">0</i></div>
-<div class="box" id="todo"><h3>Finish setup</h3><div id="todotext"></div><button data-t="tSet">Open Settings</button></div><div class="box"><b>Money check</b><table id="money"></table>
-<div class="g"><label>Wallet app<select id="wapp"><option>Uber</option><option>PickMe</option></select></label><label>Plus or minus<select id="wsign"><option value="1">Plus (+)</option><option value="-1">Minus (−)</option></select></label></div>
-<div><label>Balance shown there now<input id="wbal" type="number" step="0.01" inputmode="decimal"></label></div><button id="bWal">Set wallet balance</button></div>
+<div class="box" id="todo"><h3>Finish setup</h3><div id="todotext"></div><button data-t="tSet">Open Settings</button></div><div class="box"><b>Keep aside for the bike</b><table id="aside"></table></div>
+<div class="box"><b>Money check</b><table id="money"></table>
+<div class="g"><label>Wallet app<select id="wapp"><option>Cash</option><option>Uber</option><option>PickMe</option></select></label><label>Plus or minus<select id="wsign"><option value="1">Plus (+)</option><option value="-1">Minus (−)</option></select></label></div>
+<div><label>Balance shown there now<input id="wbal" type="number" step="0.01" inputmode="decimal"></label></div><button id="bWal">Set balance</button>
+<div class="g"><label>Cash paid for<select id="xkind"><option value="Data">Mobile data / calls</option><option value="Food">Food and drink</option><option value="Parking">Parking</option><option value="Fine">Fine</option><option value="Repair">Repair</option><option value="Uber">Top up Uber wallet</option><option value="PickMe">Top up PickMe wallet</option></select></label><label>Amount LKR<input id="xamt" type="number" step="0.01" inputmode="decimal"></label></div><button id="bCash">Save cash payment</button></div>
 <div class="box"><div id="mgoaltext"></div><progress id="mgoalbar" max="1" value="0"></progress></div>
 <div class="box"><b id="mname"></b><table id="month"></table></div><div class="box"><div id="goalline"></div><progress id="goalbar" max="1" value="0"></progress></div>
 <div class="box"><div class="road"><i id="paidbar"></i></div><div id="kmline"></div><table id="sum"></table>
@@ -115,13 +120,10 @@ body::before{content:"";position:fixed;inset:-30px;z-index:-1;background:var(--p
 <div class="box"><b>Monthly report</b><button id="bShow">Show report</button><button id="bMail">Email it to me</button><pre id="report" style="white-space:pre-wrap;font:inherit"></pre></div><h3>Analysis</h3><select id="range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
 <select id="metric" aria-label="Chart shows"><option value="net">Net profit</option><option value="earn">Earnings</option><option value="total">Km</option></select>
 <div class="box"><b>Uber or PickMe?</b><div id="best"></div></div><div class="k" id="kpis"></div><div class="box"><b>Insights</b><ul id="tips"></ul></div>
-<div class="box"><div id="total"></div><div class="bars" id="bars" role="img" aria-label="Net profit per day"></div></div><div class="box"><b>Where earnings go</b><div id="donut" role="img" aria-label="Cost split"></div><div class="key" id="key2"></div></div>
-<div class="box"><b>Average earnings by weekday</b><div id="week"></div></div>
+<div class="box"><div id="total"></div><div class="bars" id="bars" role="img" aria-label="Net profit per day"></div></div><div class="box"><b>Average earnings by weekday</b><div id="week"></div></div>
 <div class="box"><b>Earnings by hour</b><div class="heat" id="heat"></div></div>
 <div class="box"><table id="stats"></table></div>
-<label>Daily net target LKR<input id="goal" type="number" value="2000"></label><button id="bCsv">Download data (CSV)</button><div class="box"><b>Bike cost per km</b><table id="perkm"></table></div><div class="box sheet"><h4>Daily ledger</h4><div class="wide"><table id="ledger"></table></div></div>
-<div class="box sheet blue"><h4>By app and type</h4><div class="wide"><table id="types"></table></div></div>
-<div class="box sheet"><h4>Monthly report</h4><div class="wide"><table id="months"></table></div></div></section>
+<label>Daily net target LKR<input id="goal" type="number" value="2000"></label><button id="bCsv">Download data (CSV)</button><div class="box"><b>Bike cost per km</b><table id="perkm"></table></div><div class="box"><b>Where earnings go</b><select id="split"><option value="all">Gross: every part</option><option value="cut">Deductions only</option></select><div id="money2"></div></div></section>
 <section id="tAdd"><h3>Add a trip</h3><label class="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Scan a screenshot</b>Pick an Uber or PickMe trip screenshot and the fields fill in for you.<input id="file" type="file" accept="image/*"></label>
 <img id="preview" alt="The screenshot you picked" hidden>
 <details class="box"><summary>How auto-fill works</summary><ol>
@@ -146,14 +148,15 @@ body::before{content:"";position:fixed;inset:-30px;z-index:-1;background:var(--p
 <label>Deductions LKR<input id="deductions" type="number" step="0.01"></label>
 <label>Your earnings LKR<input id="earnings" type="number" step="0.01"></label>
 </div>
+<div class="box" id="hire" role="status"></div>
 <button id="bTrip">Save trip</button>
 <div class="g">
 <button id="bPass">I bought this pass</button>
 </div>
 </div><div class="box"><b>Saved records on this date</b><div id="recs"></div></div></section>
 <section id="tMeter"><h3>Bike meter</h3><div class="box"><div class="calhead"><button id="cprev" aria-label="Previous month">‹</button><b id="cname"></b><button id="cnext" aria-label="Next month">›</button></div>
-<div id="cal"></div><p id="cinfo"></p><button data-t="tHome">Enter readings on Home</button></div><div class="box"><b>Petrol log</b><div class="g"><label>Meter reading<input id="fodo" type="number" step="0.1" inputmode="decimal"></label><label>Litres<input id="flit" type="number" step="0.01" inputmode="decimal"></label></div>
-<label>Tank<select id="ffull"><option value="1">Filled to full</option><option value="">Not full</option></select></label><button id="bFuel">Save petrol fill</button><div id="fsum"></div><button id="bUse" hidden>Use this km/L</button><div id="flist"></div></div><div class="box" id="service"></div></section>
+<div id="cal"></div><p id="cinfo"></p><button data-t="tHome">Enter readings on Home</button></div><div class="box"><b>Petrol log</b><div class="g"><label>Cost LKR<input id="fcost" type="number" step="0.01" inputmode="decimal"></label><label>Litres<input id="flit" type="number" readonly></label></div>
+<label>Tank<select id="ffull"><option value="1">Filled to full</option><option value="">Not full</option></select></label><label>Meter at this fill (optional, makes the check accurate)<input id="fodo" type="number" step="0.1" inputmode="decimal"></label><button id="bFuel">Save petrol fill</button><div id="fsum"></div><div id="fcheck"></div><button id="bUse" hidden>Use this km/L</button><div id="flist"></div></div><div class="box" id="service"></div></section>
 <section id="tSet"><h3>Settings</h3><div class="box">
 <label>Google Sheet URL (optional, leave empty)<input id="url"></label>
 <label>Google Sheet link (to view it)<input id="sheet" placeholder="https://docs.google.com/spreadsheets/..."></label>
@@ -179,6 +182,7 @@ body::before{content:"";position:fixed;inset:-30px;z-index:-1;background:var(--p
 <button id="bWipe" style="background:var(--stop);color:#fff">Erase all records</button></div>
 <div class="box"><b>Backup</b><button id="bBack">Download backup</button><label>Restore from a backup file<input id="rfile" type="file" accept=".json,application/json"></label></div><div class="box"><b id="sync"></b><button id="bSync">Sync now</button></div><button id="bSheet">Open my Google Sheet</button></section>
 <div id="msg" role="status"></div>
+<button id="dnote" hidden></button>
 <nav><button data-t="tHome" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><br>Home</button><button data-t="tStats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><br>Stats</button><button data-t="tAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><br>Add trip</button><button data-t="tMeter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg><br>Meter</button><button data-t="tSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><br>Settings</button></nav>
 
 <script>
@@ -197,7 +201,7 @@ function calc(list, c) {
   const paid = sum(trips, 'km');
   const odo = list.filter(r => r.type === 'odo').pop();
   const meterKm = Math.max(paid, Number(odo?.km || 0));
-  const priv = Math.min(Number(odo?.earnings || 0), meterKm - paid), total = meterKm - priv; // private km are not work cost
+  const priv = trips.length ? 0 : meterKm, total = meterKm - priv; // private km are not work cost
   const earn = sum(trips, 'earnings'), pass = sum(list, 'pass_cost');
   const fuel = c.kmpl > 0 ? total / c.kmpl * c.price : 0;
   const svc = total * ((c.svckm > 0 ? c.svc / c.svckm : 0) + (c.extra || 0));
@@ -221,7 +225,7 @@ function extras() {
   analyse();
 }
 function analyse() {
-  const n = Number($('range').value), m = $('metric').value, today = Date.parse(now.slice(0, 10));
+  const n = Number($('range').value), m = $('metric').value, today = Date.parse($('date').value);
   const span = back => [...Array(n)].map((_, i) => new Date(today - (n - 1 - i + back) * 864e5).toISOString().slice(0, 10));
   const days = span(0), c = cfg(), stat = list => list.map(day => calc(rows.filter(r => r.date === day), c));
   const d = stat(days), old = stat(span(n)), add = (a, k) => a.reduce((t, x) => t + x[k], 0), sum = k => add(d, k);
@@ -234,10 +238,16 @@ function analyse() {
   $('kpis').innerHTML = [['Net profit', net.toFixed(0), change('net')], ['Earnings', sum('earn').toFixed(0), change('earn')], ['Trips', sum('n'), change('n')],
     ['Net per working day', worked ? (net / worked).toFixed(0) : '-', `${worked} days worked`], ['Net per km', sum('total') ? (net / sum('total')).toFixed(1) : '-', `${sum('total').toFixed(0)} km`],
     ['30 days at this pace', worked ? (net / n * 30).toFixed(0) : '-', 'estimate']].map(([t, v, x]) => `<div>${t}<b>${v}</b>${x}</div>`).join('');
-  const costs = [['Pass', sum('pass'), '#FFC21F'], ['Petrol', sum('fuel'), '#b3261e'], ['Service', sum('svc'), '#1E2A32'], ['Kept', Math.max(0, net), '#0F5C4A']];
-  const all = costs.reduce((t, x) => t + x[1], 0); let at = 0;
-  $('donut').style.background = all ? `conic-gradient(${costs.map(([, v, col]) => `${col} ${at}% ${at += v / all * 100}%`).join(',')})` : '#e6f0ec';
-  $('key2').innerHTML = costs.map(([t, v, col]) => `<span style="color:${col}">● ${t} ${v.toFixed(0)}</span>`).join('');
+  const trips2 = rows.filter(r => r.type === 'trip' && days.includes(r.date));
+  const gross = trips2.reduce((t, r) => t + (Number(r.gross) || Number(r.earnings)), 0), wear = sum('total') * c.extra;
+  const data = rows.filter(r => r.type === 'expense' && r.ride !== 'Petrol' && days.includes(r.date)).reduce((t, r) => t + Number(r.earnings), 0);
+  const left = sum('net') - data, parts2 = [['App fees', gross - sum('earn'), '#ff9f1c'], ['Petrol', sum('fuel'), '#ff5d5d'], ['Service', sum('svc') - wear, '#5aa9ff'], ['Wastage', wear, '#b98cff'], ['Pass', sum('pass'), '#2ed3c6'], ['Data, food, other', data, '#f4f6f2']];
+  if ($('split').value === 'all') parts2.push(['Left for you', Math.max(0, left), '#c6ff3d']);
+  const all = parts2.reduce((t, x) => t + Math.max(0, x[1]), 0); let at = 0;
+  const slices = parts2.map(([, v, col]) => `${col} ${at}% ${at += all ? Math.max(0, v) / all * 100 : 0}%`).join(',');
+  $('money2').innerHTML = `<div class="donut" style="background:${all ? `conic-gradient(${slices})` : '#ffffff1f'}"></div><table>`
+    + parts2.map(([t, v, col]) => `<tr><td><span style="color:${col}">●</span> ${t}<td>${v.toFixed(0)} (${all ? (Math.max(0, v) / all * 100).toFixed(0) : 0}%)`).join('')
+    + `<tr><td>Gross<td>${gross.toFixed(0)}<tr><td>Net after everything<td>${left.toFixed(0)}</table>`;
   const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const wd = names.map((name, i) => { const x = d.filter((v, j) => v.n && new Date(days[j]).getUTCDay() === i); return [name, x.length ? add(x, 'earn') / x.length : 0]; });
   const top = Math.max(1, ...wd.map(x => x[1]));
@@ -283,8 +293,11 @@ function countUp(to) {
   frame = requestAnimationFrame(step);
 }
 function render() {
+  const t = now.slice(0, 10);
+  $('dnote').textContent = $('date').value === t ? '' : `Showing ${$('date').value}. Tap for today`;
+  $('dnote').hidden = $('date').value === t;
   queueMicrotask(() => $('gauge').style.setProperty?.('--p', $('goalbar').value || 0));
-  records(); latest(); fuelLog(); monthCard(); ledger(); home(); calendar(); rings(); moneyCheck();
+  records(); latest(); fuelLog(); monthCard(); ledger(); home(); calendar(); rings(); aside(); hire(); moneyCheck();
   extras();
   const missing = [['gkey', 'Gemini API key, only for screenshot scan. Typing and saving work without it.']].filter(([id]) => !$(id).value.trim());
   $('todo').hidden = !missing.length;
@@ -341,13 +354,37 @@ function local(body) {
   }
   return { ok: true, rows: list };
 }
+// everything except keys and the photo is shared between phones
+const SHARED = ['email', 'price', 'kmpl', 'svc', 'svckm', 'lastsvc', 'svcdate', 'nextdate', 'licence', 'insurance', 'tyrec', 'tyrek', 'beltc', 'beltk', 'brakec', 'brakek', 'otherc', 'otherk', 'goal', 'mgoal', 'pass', 'nick', 'bike', 'tank', 'pstart', 'fuel', 'newpass', 'wallet_Cash', 'wallet_Uber', 'wallet_PickMe'];
+const read = (k, d) => JSON.parse(localStorage.getItem(k) || d);
+const shared = () => JSON.stringify(Object.fromEntries(SHARED.map(k => [k, localStorage.getItem('rh_' + k)]).filter(x => x[1] != null)));
+const linked = () => $('url').value.trim() && $('key').value;
+let syncing = Promise.resolve();
+const sync = () => syncing = syncing.catch(() => {}).then(async () => {
+  if (!linked()) return;
+  if (!localStorage.getItem('rh_pushed')) { // first time: offer every record on this phone
+    localStorage.setItem('rh_ops', JSON.stringify([...read('rh_rows', '[]').map(row => ({ put: row })), ...read('rh_ops', '[]')]));
+    localStorage.setItem('rh_pushed', '1');
+  }
+  const ops = read('rh_ops', '[]'), state = shared(), last = localStorage.getItem('rh_synced');
+  const d = await remote({ action: 'sync', ops, state, changed: last !== null && last !== state });
+  if (!d.rows || !('state' in d)) throw new Error('Update Code.gs and deploy a new version.');
+  const later = read('rh_ops', '[]').slice(ops.length); // saved while we were waiting
+  localStorage.setItem('rh_ops', JSON.stringify(later));
+  if (!later.length) { localStorage.setItem('rh_rows', JSON.stringify(d.rows)); rows = d.rows; }
+  $('sync').textContent = '🟢 Synced ' + new Date().toTimeString().slice(0, 5);
+  if (d.state && d.state !== state && shared() === state) {
+    Object.entries(JSON.parse(d.state)).forEach(([k, v]) => SHARED.includes(k) && localStorage.setItem('rh_' + k, v));
+    localStorage.setItem('rh_synced', shared()); location.reload();
+  } else localStorage.setItem('rh_synced', d.state || state);
+});
+const trySync = () => sync().then(render, e => { $('sync').textContent = '🔴 Not synced: ' + e.message; });
 async function api(body) {
-  if (!$('url').value.trim()) return local(body);
-  try {
-    const d = await remote(body);
-    if (body.action !== 'scan') $('sync').textContent = '🟢 Google Sheet linked. Synced ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    return d;
-  } catch (e) { $('sync').textContent = '🔴 Sheet not reached: ' + e.message; throw e; }
+  const before = read('rh_rows', '[]'), result = local(body), after = read('rh_rows', '[]');
+  const a = new Set(before.map(r => JSON.stringify(r))), keys = new Set(after.map(r => r.key));
+  const ops = [...before.filter(r => !keys.has(r.key)).map(r => ({ del: r.key })), ...after.filter(r => !a.has(JSON.stringify(r))).map(r => ({ put: r }))];
+  if (ops.length) { localStorage.setItem('rh_ops', JSON.stringify([...read('rh_ops', '[]'), ...ops])); setTimeout(trySync, 0); }
+  return result;
 }
 async function remote(body) {
   if (!$('key').value) throw new Error('Add the app key, or clear the Sheet URL in Settings.');
@@ -361,7 +398,7 @@ async function scan(mime, image, ask) {
   if (!key) throw new Error('Add your Gemini API key in Settings first.');
   const prompt = 'Sri Lankan rider app screenshot (Uber or PickMe, English or Sinhala). Return a JSON array, one object per trip: ' +
     '{"app":"Uber|PickMe","date":"YYYY-MM-DD","time":"HH:MM (24h)","km":0,"gross":0,"deductions":0,"earnings":0,"pay":"Cash|Card","pickup":"","drop":""}. ' +
-    'deductions is positive and includes app fee. earnings is the rider net. Year is ' + new Date().getFullYear() +
+    'A receipt with "Earnings summary" and "Your earnings" is Uber. Copy every number with its decimals and copy the trip time exactly, not the phone clock. deductions is positive and includes app fee. earnings is the rider net. Year is ' + new Date().getFullYear() +
     ' if not shown. Use null for anything not visible; never guess.';
   const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -396,20 +433,20 @@ async function save(type) {
   const row = { type, ride: type === 'trip' ? $('ride').value + $('paid').value : '', app: $('app').value, date: $('date').value, time: $('time').value, pass: id, pass_cost: 0 };
   if (type === 'trip') {
     if (!num('km') || !earnings) throw new Error('Distance and earnings needed');
-    Object.assign(row, { km: num('km'), gross: num('gross'), deductions: num('deductions'), earnings, pass_cost: +cap ? earnings * fee / cap : 0 });
+    Object.assign(row, { km: num('km'), gross: num('gross'), deductions: num('deductions'), earnings, pass_cost: 0 });
   } else if (type === 'pass') {
-    if (+cap || !+fee) throw new Error('Only for 24/72 hr passes. Earnings passes are charged per trip.');
+    if (!+fee) throw new Error('Choose the pass on Add trip first.');
+    row.app = 'Uber';
     row.pass_cost = +fee;
+    localStorage.setItem('rh_newpass', `${row.date} ${row.time}`);
   } else {
     const start = num('start'), end = num('end');
     if (!start || end <= start) throw new Error('Enter both readings. End must be higher than start.');
     // odo rows reuse the gross/deductions columns for start/end, so the Sheet needs no new columns
-    if ($('use').value === 'mix' && !num('pkm')) throw new Error('Enter your personal km.');
-    const priv = $('use').value === 'private' ? end - start : $('use').value === 'mix' ? num('pkm') : 0;
+    const priv = 0;
     if (priv > end - start) throw new Error('Private km is more than the distance ridden.');
     // odo rows keep private km in the earnings column, so the Sheet needs no new column
     Object.assign(row, { km: end - start, gross: start, deductions: end, earnings: priv });
-    $('pkm').value = ''; $('use').value = 'work'; $('pkml').hidden = true;
   }
   rows = (await api({ action: 'save', row, replace: type === 'trip' ? editing : null })).rows;
   if (type === 'trip' && editing) { editing = null; $('bTrip').textContent = 'Save trip'; }
@@ -429,7 +466,7 @@ document.querySelectorAll('button[data-t]').forEach(b => b.onclick = () => {
   $('msg').textContent = ''; scrollTo(0, 0);
 });
 $('start').oninput = $('end').oninput = meter;
-try { const m = JSON.parse(localStorage.getItem('rh_meter')); if (m?.start) { $('start').value = m.start; $('date').value = m.date; meter(); } } catch {}
+
 $('file').onchange = () => run(async () => {
   const file = $('file').files[0];
   if (!file) return;
@@ -442,7 +479,7 @@ $('file').onchange = () => run(async () => {
   $('msg').textContent = `Check the fields, then save. ${queue.length} more after this.`;
 });
 let editing = null;
-const onPhone = () => !$('url').value.trim();
+const onPhone = () => true;
 const addRow = (box, text, actions) => {
   const d = document.createElement('div'); d.textContent = text; box.append(d);
   actions.forEach(([label, fn]) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; box.append(b); });
@@ -451,7 +488,7 @@ function records() {
   const box = $('recs'), list = rows.filter(r => r.date === $('date').value);
   box.innerHTML = '';
   if (!list.length) return box.textContent = 'Nothing saved on this date.';
-  list.forEach(r => addRow(box, r.type === 'trip' ? `${r.time} ${r.app} ${r.ride || ''}, ${r.km} km, LKR ${r.earnings}, ${(r.earnings / r.km || 0).toFixed(1)}/km` : r.type === 'pass' ? `Pass LKR ${r.pass_cost}` : `Meter ${r.gross} to ${r.deductions}`, [
+  list.forEach(r => addRow(box, r.type === 'trip' ? `${r.time} ${r.app} ${r.ride || ''}, ${r.km} km, LKR ${r.earnings}, ${(r.earnings / r.km || 0).toFixed(1)}/km` : r.type === 'expense' || r.type === 'topup' ? label(r) : r.type === 'pass' ? `Pass LKR ${r.pass_cost}` : `Meter ${r.gross} to ${r.deductions}`, [
     ...(r.type === 'trip' && onPhone() ? [['Edit', () => {
       editing = r.key;
       for (const k of ['app', 'date', 'time', 'km', 'gross', 'deductions', 'earnings']) $(k).value = r[k];
@@ -460,7 +497,7 @@ function records() {
     }]] : []),
     ['Delete', () => remove(r)]]));
 }
-const label = r => r.type === 'trip' ? `${r.date} ${r.time} ${r.app}, LKR ${r.earnings}` : r.type === 'pass' ? `${r.date} pass LKR ${r.pass_cost}` : `${r.date} meter ${r.gross} to ${r.deductions}, private ${r.earnings || 0} km`;
+const label = r => r.type === 'expense' || r.type === 'topup' ? `${r.date} ${r.type === 'topup' ? r.app + ' top up' : r.ride} LKR ${r.earnings}` : r.type === 'trip' ? `${r.date} ${r.time} ${r.app}, LKR ${r.earnings}` : r.type === 'pass' ? `${r.date} pass LKR ${r.pass_cost}` : `${r.date} meter ${r.gross} to ${r.deductions}, private ${r.earnings || 0} km`;
 function remove(r) {
   if (!confirm('Delete this record?')) return;
   run(async () => {
@@ -479,24 +516,8 @@ function monthCard() {
     .map(([k, v]) => `<tr><td>${k}<td>${v}`).join('');
 }
 function ledger() {
-  const grid = (id, head, body) => {
-    const t = $(id); t.textContent = '';
-    [head, ...body].forEach((cells, i) => {
-      const tr = document.createElement('tr');
-      cells.forEach(v => { const c = document.createElement(i ? 'td' : 'th'); c.textContent = v; if (String(v) === 'LOSS') c.className = 'loss'; tr.append(c); });
-      t.append(tr);
-    });
-  };
   const sum = (a, k) => a.reduce((t, x) => t + Number(x[k]), 0), r0 = v => v.toFixed(0);
-  const day = d => calc(rows.filter(r => r.date === d), cfg());
-  const dates = p => [...new Set(rows.filter(r => r.date.startsWith(p)).map(r => r.date))].sort().reverse();
-  const month = $('date').value.slice(0, 7);
-  grid('ledger', ['Date', 'Real km', 'Hire km', 'Wasted', 'Earn', 'Fuel', 'Profit', 'Status'], dates(month).map(d => { const x = day(d); return [d.slice(5), r0(x.total), r0(x.paid), r0(x.total - x.paid), r0(x.earn), r0(x.fuel), r0(x.net), x.n ? (x.net > 0 ? 'PROFIT' : 'LOSS') : '-']; }));
-  const trips = rows.filter(r => r.type === 'trip' && r.date.startsWith(month));
-  const keys = [...new Set(trips.map(r => `${r.app} ${r.ride || 'Passenger'}`))];
-  grid('types', ['Type', 'Rides', 'km', 'Fee', 'Earn', 'Rs/km'], keys.map(k => { const a = trips.filter(r => `${r.app} ${r.ride || 'Passenger'}` === k), km = sum(a, 'km'); return [k, a.length, r0(km), r0(sum(a, 'deductions')), r0(sum(a, 'earnings')), km ? (sum(a, 'earnings') / km).toFixed(1) : '-']; }));
-  const months = [...new Set(rows.map(r => r.date.slice(0, 7)))].sort().reverse();
-  grid('months', ['Month', 'Real km', 'Wasted', 'Earn', 'Fuel', 'Profit', 'Profit days', 'Loss days'], months.map(m => { const d = dates(m).map(day); return [m, r0(sum(d, 'total')), r0(sum(d, 'total') - sum(d, 'paid')), r0(sum(d, 'earn')), r0(sum(d, 'fuel')), r0(sum(d, 'net')), d.filter(x => x.n && x.net > 0).length, d.filter(x => x.n && x.net <= 0).length]; }));
+  const trips = rows.filter(r => r.type === 'trip' && r.date.startsWith($('date').value.slice(0, 7)));
   const got = sum(trips, 'earnings'), goal = num('mgoal');
   $('mgoaltext').textContent = goal ? `Month target: LKR ${r0(got)} of ${r0(goal)} (${r0(got / goal * 100)}%)` : 'Set a monthly target in Settings.';
   $('mgoalbar').value = goal ? Math.min(1, got / goal) : 0;
@@ -546,19 +567,22 @@ function pickDay(d) {
   $('date').value = d; $('start').value = r?.gross || before?.deductions || ''; $('end').value = r?.deductions || '';
   render();
 }
-const shiftMonth = n => { const d = new Date($('date').value.slice(0, 7) + '-01'); d.setUTCMonth(d.getUTCMonth() + n); pickDay(d.toISOString().slice(0, 10)); };
+const shiftMonth = n => { const d = new Date($('date').value.slice(0, 7) + '-01T00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); pickDay(d.toISOString().slice(0, 10)); };
 function background() { try { const p = localStorage.getItem('rh_bgimg'); if (p) document.body.style.setProperty('--photo', `url("${p}")`); } catch {} }
 // trips since the current pass was started; earlier passes drop out with the remainder
 const passUsed = id => rows.filter(r => r.type === 'trip' && r.app === 'Uber' && r.pass === id && `${r.date} ${r.time}` >= (localStorage.getItem('rh_newpass') || '')).reduce((t, r) => t + Number(r.earnings), 0);
 function rings() {
-  const [id, , cap] = $('pass').value.split('|'), last = lastMeter(), at = num('lastsvc'), every = num('svckm');
+  const [id, , cap] = ($('pass').value.startsWith('u4200') || $('pass').value.startsWith('u1400') ? $('pass').value : 'u4200|410|4200').split('|'), last = lastMeter(), at = num('lastsvc'), every = num('svckm');
   const since = $('svcdate').value, left = at && last ? at + every - last : null;
   const profit = since ? [...new Set(rows.filter(r => r.date >= since).map(r => r.date))].reduce((t, d) => t + calc(rows.filter(r => r.date === d), cfg()).net, 0) : null;
-  const used = +cap ? passUsed(id) : 0;
+  const used = +cap ? passUsed(id) : 0, today = calc(rows.filter(r => r.date === $('date').value), cfg());
   const ring = (p, big, small) => `<div><i style="--p:${Math.max(0, Math.min(1, p || 0))}"><b>${big}</b></i><span>${small}</span></div>`;
-  $('rings').innerHTML = ring(profit / num('svc'), profit == null ? '-' : Math.max(0, Math.round(profit / num('svc') * 100)) + '%', 'Service cost covered')
-    + ring(left == null ? 0 : 1 - left / every, left == null ? '-' : Math.round(left), left < 0 ? 'km overdue' : 'km to service')
-    + ring(used / cap, +cap ? Math.round(used) : '-', +cap ? (used >= +cap ? 'Pass finished' : `of ${cap} Uber pass`) : 'No earnings pass');
+  $('rings').innerHTML = ring(profit / num('svc'), profit == null ? '-' : Math.max(0, Math.round(profit / num('svc') * 100)) + '%', at ? 'Service cost covered' : 'Add last service in Settings')
+    + ring(left == null ? 0 : 1 - left / every, left == null ? '-' : Math.round(left), left == null ? 'Add meter readings' : left < 0 ? 'km overdue' : 'km to service')
+    + ring(today.net > 0 && today.earn ? today.net / today.earn : 0, Math.round(today.net), "Net balance, this date");
+  $('passnote').textContent = +cap ? `Uber pass: ${Math.round(used)} of ${cap} earned${used >= +cap ? ', finished' : ''}` : '';
+  const due = [['Licence', 'licence'], ['Insurance', 'insurance'], ['Service', 'nextdate']].filter(([, i]) => $(i).value && (Date.parse($(i).value) - Date.parse($('date').value)) / 864e5 <= 30);
+  $('passnote').textContent += due.map(([n, i]) => ` · ${n} due ${$(i).value}`).join('');
   const c = cfg(), month = $('date').value.slice(0, 7);
   const km = [...new Set(rows.filter(r => r.date.startsWith(month)).map(r => r.date))].reduce((t, d) => t + calc(rows.filter(r => r.date === d), c).total, 0);
   $('parts').innerHTML = parts().map(p => `<tr><td>${p.name}<td>${p.cost && p.km ? 'LKR ' + (km * p.cost / p.km).toFixed(0) : 'set cost in Settings'}`).join('');
@@ -567,50 +591,81 @@ const parts = () => [['tyre', 'Tyres'], ['belt', 'Drive belt'], ['brake', 'Brake
 const settings = () => ({ ...cfg(), email: $('email').value.trim(), lastsvc: num('lastsvc'), svcdate: $('svcdate').value, nextdate: $('nextdate').value, licence: $('licence').value, insurance: $('insurance').value, parts: parts() });
 // cash trip: you hold the fare and the app takes its cut from the wallet. card trip: your earnings go to the wallet
 function moneyCheck() {
-  const sum = list => list.reduce((t, r) => {
-    const gross = Number(r.gross) || Number(r.earnings);
-    if (/ Card$/.test(r.ride)) t.wallet += Number(r.earnings); else { t.cash += gross; t.wallet -= gross - Number(r.earnings); }
-    return t;
-  }, { cash: 0, wallet: 0 });
-  const trips = rows.filter(r => r.type === 'trip');
-  const day = sum(trips.filter(r => r.date === $('date').value)), month = sum(trips.filter(r => r.date.startsWith($('date').value.slice(0, 7))));
-  $('money').innerHTML = [['Cash in hand, this day', day.cash], ['Wallet change, this day', day.wallet], ['Cash, this month', month.cash], ['Wallet change, this month', month.wallet]]
-    .map(([k, v]) => `<tr><td>${k}<td>LKR ${v.toFixed(2)}`).join('')
-    + ['Uber', 'PickMe'].map(app => {
-      const w = JSON.parse(localStorage.getItem('rh_wallet_' + app) || 'null');
-      if (!w) return `<tr><td>${app} wallet<td>not set`;
-      // balance you typed, plus every trip that happened after you typed it
-      const change = sum(trips.filter(r => r.app === app && `${r.date} ${r.time}` > w.at)).wallet;
-      return `<tr><td>${app} wallet (estimate)<td>LKR ${(w.bal + change).toFixed(2)}`;
-    }).join('');
+  const effect = r => {
+    const e = { Cash: 0, Uber: 0, PickMe: 0 }, v = Number(r.earnings) || 0, gross = Number(r.gross) || v;
+    if (r.type === 'trip') { if (/ Card$/.test(r.ride)) e[r.app] += v; else { e.Cash += gross; e[r.app] -= gross - v; } }
+    if (r.type === 'pass') e.Uber -= Number(r.pass_cost);
+    if (r.type === 'topup') { e[r.app] += v; e.Cash -= v; }
+    if (r.type === 'expense') e.Cash -= v;
+    return e;
+  };
+  $('money').innerHTML = [['Cash', 'Cash in hand'], ['Uber', 'Uber wallet'], ['PickMe', 'PickMe wallet']].map(([id, name]) => {
+    const w = JSON.parse(localStorage.getItem('rh_wallet_' + id) || 'null');
+    if (!w) return `<tr><td>${name}<td>set the balance below`;
+    const later = rows.filter(r => r.date <= $('date').value && (w.seen ? !w.seen.includes(r.key) && r.date >= w.at.slice(0, 10) : `${r.date} ${r.time}` > w.at));
+    return `<tr><td>${name}<td>LKR ${later.reduce((t, r) => t + effect(r)[id], w.bal).toFixed(2)}`;
+  }).join('');
+}
+const addMoney = (type, app, amount, kind) => api({ action: 'save', row: { type, app, ride: kind, date: $('date').value, time: new Date().toTimeString().slice(0, 5), pass: '', pass_cost: 0, earnings: amount } });
+// money to put away for the bike, per km
+const perKm = () => { const c = cfg(); return [['Petrol', c.kmpl > 0 ? c.price / c.kmpl : 0], ['Service', c.svckm > 0 ? c.svc / c.svckm : 0], ['Wear and parts', c.extra]]; };
+function aside() {
+  const sel = $('date').value, km = p => [...new Set(rows.filter(r => r.date.startsWith(p)).map(r => r.date))].reduce((t, d) => t + calc(rows.filter(r => r.date === d), cfg()).total, 0);
+  const day = km(sel), month = km(sel.slice(0, 7)), list = [...perKm(), ['Total', perKm().reduce((t, x) => t + x[1], 0)]];
+  $('aside').innerHTML = `<tr><td>LKR<td>This day<td>This month` + list.map(([n, v]) => `<tr><td>${n}<td>${(v * day).toFixed(0)}<td>${(v * month).toFixed(0)}`).join('');
+}
+function hire() {
+  const km = num('km'), earn = num('earnings'), list = perKm(), cost = list.reduce((t, x) => t + x[1] * km, 0);
+  $('hire').textContent = km && earn ? `From this hire keep aside: ${list.map(([n, v]) => `${n} ${(v * km).toFixed(0)}`).join(', ')}. Total LKR ${cost.toFixed(0)} (${(cost / earn * 100).toFixed(0)}%). Yours: LKR ${(earn - cost).toFixed(0)}, before any pass fee.`
+    : 'Enter km and earnings to see what to keep aside.';
 }
 function latest() {
   if (onPhone()) $('sync').textContent = '⚪ Google Sheet not linked. Saved on this phone only.';
 }
 // real km/L: distance between two full tanks / all litres added after the first one
 function mileage(list) {
-  const f = [...list].sort((a, b) => a.odo - b.odo), full = f.map((x, i) => x.full ? i : -1).filter(i => i >= 0);
+  const f = list.filter(x => x.odo).sort((a, b) => a.odo - b.odo), full = f.map((x, i) => x.full ? i : -1).filter(i => i >= 0);
   if (full.length < 2) return 0;
   const a = full[0], b = full.at(-1), litres = f.slice(a + 1, b + 1).reduce((t, x) => t + x.litres, 0);
   return litres ? (f[b].odo - f[a].odo) / litres : 0;
 }
+function fuelCheck(list) {
+  const real = mileage(list), set = num('kmpl'), price = num('price'), month = $('date').value.slice(0, 7);
+  const days = [...new Set(rows.filter(r => r.date.startsWith(month)).map(r => r.date))].map(d => calc(rows.filter(r => r.date === d), cfg()));
+  const km = days.reduce((t, d) => t + d.total, 0), empty = days.reduce((t, d) => t + d.total - d.paid, 0);
+  const fills = list.filter(f => f.date.startsWith(month)), lines = [
+    `This month: ${fills.reduce((t, f) => t + f.litres, 0).toFixed(2)} L bought, LKR ${fills.reduce((t, f) => t + Number(f.cost || 0), 0).toFixed(0)}.`];
+  if (set > 0) lines.push(`Empty km this month: ${empty.toFixed(0)} km, about ${(empty / set).toFixed(2)} L (LKR ${(empty / set * price).toFixed(0)}).`);
+  if (!real) lines.push('Cannot check your km/L yet: fill to full, ride, then fill to full again.');
+  else if (real < 20 || real > 80) lines.push(`Result ${real.toFixed(1)} km/L looks wrong. Check the meter readings, or a fill is missing.`);
+  else if (set > 0) {
+    const diff = (real - set) / set * 100, money = km * (1 / real - 1 / set) * price;
+    lines.push(Math.abs(diff) <= 5 ? `✅ Your ${set} km/L is right. Real: ${real.toFixed(1)}.`
+      : diff < 0 ? `❌ Your ${set} km/L is too high. Real: ${real.toFixed(1)}. Petrol costs about LKR ${money.toFixed(0)} more this month than the app shows. Press "Use this km/L".`
+      : `❌ Your ${set} km/L is too low. Real: ${real.toFixed(1)}. Petrol costs about LKR ${(-money).toFixed(0)} less this month than the app shows. Press "Use this km/L".`);
+  }
+  $('fcheck').textContent = '';
+  lines.forEach(t => { const d = document.createElement('div'); d.textContent = t; $('fcheck').append(d); });
+}
 function fuelLog() {
+  fuelCheck(store('rh_fuel') || []);
   const list = store('rh_fuel') || [], k = mileage(list), box = $('flist');
   $('fsum').textContent = k ? `Real mileage: ${k.toFixed(1)} km per litre` : 'Fill to full twice to see your real km/L. Log every fill in between.';
   $('bUse').hidden = !k;
   $('bUse').onclick = () => { $('kmpl').value = k.toFixed(1); localStorage.setItem('rh_kmpl', $('kmpl').value); render(); $('msg').textContent = 'Mileage updated'; };
   $('range2').textContent = `${$('bike').value}: a full tank goes about ${(num('tank') * num('kmpl')).toFixed(0)} km.`;
   box.innerHTML = '';
-  list.slice(0, 5).forEach(x => addRow(box, `${x.date}: ${x.litres} L at ${x.odo} km${x.full ? ', full' : ''}`, [['Delete', () => {
+  list.slice(0, 5).forEach(x => addRow(box, `${x.date}: LKR ${x.cost ?? '-'}, ${x.litres} L${x.full ? ', full' : ''}`, [['Delete', () => {
     if (confirm('Delete this fill?')) { store('rh_fuel', list.filter(y => y !== x)); fuelLog(); }
   }]]));
 }
 $('bFuel').onclick = () => {
-  const odo = num('fodo'), litres = num('flit');
-  if (!odo || !litres) return $('msg').textContent = 'Enter meter reading and litres.';
+  const odo = num('fodo') || lastMeter(), cost = num('fcost'), litres = num('flit');
+  if (!cost || !litres) return $('msg').textContent = 'Enter the cost, and set the petrol price in Settings.';
   if (num('tank') && litres > num('tank') * 1.1) return $('msg').textContent = 'That is more than your tank holds. Check litres or tank size.';
-  store('rh_fuel', [{ date: now.slice(0, 10), odo, litres, full: !!$('ffull').value }, ...(store('rh_fuel') || [])]);
-  $('fodo').value = $('flit').value = ''; fuelLog(); $('msg').textContent = 'Petrol saved';
+  addMoney('expense', 'Uber', cost, 'Petrol').then(d => { rows = d.rows; render(); });
+  store('rh_fuel', [{ date: $('date').value, odo, cost, litres, full: !!$('ffull').value }, ...(store('rh_fuel') || [])]);
+  $('fcost').value = $('flit').value = $('fodo').value = ''; fuelLog(); $('msg').textContent = 'Petrol saved';
 };
 for (const id of ['bike', 'tank']) {
   $(id).value = localStorage.getItem('rh_' + id) || $(id).value;
@@ -630,12 +685,12 @@ $('rfile').onchange = async () => {
     const keys = Object.keys(data).filter(k => k.startsWith('rh_') && !secret.includes(k) && typeof data[k] === 'string');
     if (!keys.length) throw 0;
     if (!confirm('Replace the data on this phone with this backup?')) return;
-    keys.forEach(k => localStorage.setItem(k, data[k]));
+    keys.forEach(k => localStorage.setItem(k, data[k])); localStorage.removeItem('rh_pushed');
     location.reload();
   } catch { $('msg').textContent = 'That file is not a Rider Earn Hub backup.'; }
 };
-$('bSync').onclick = () => run(async () => { rows = (await api({ action: 'list' })).rows; $('msg').textContent = onPhone() ? 'Add a Sheet URL in Settings to link.' : 'Synced'; render(); });
-$('use').onchange = () => { $('pkml').hidden = $('use').value !== 'mix'; };
+$('bSync').onclick = () => run(async () => { if (!linked()) throw new Error('Add the Sheet URL and App key first.'); await sync(); render(); $('msg').textContent = 'Synced'; });
+document.addEventListener('visibilitychange', () => !document.hidden && trySync());
 $('cprev').onclick = () => shiftMonth(-1); $('cnext').onclick = () => shiftMonth(1);
 $('bgfile').onchange = async () => {
   try {
@@ -674,18 +729,15 @@ $('ofile').onchange = () => run(async () => {
 const report = send => run(async () => {
   $('report').textContent = '';
   try {
-  await api({ action: 'config', config: settings() });
-  const d = await api({ action: 'report', month: $('date').value.slice(0, 7), send });
+  if (!linked()) throw new Error('Needs the Google Sheet link.');
+  await sync();
+  const d = await remote({ action: 'report', month: $('date').value.slice(0, 7), send });
   if (!d.report) throw new Error('Update Code.gs and deploy a new version.');
   $('report').textContent = d.report; $('msg').textContent = send ? `Report sent to ${$('email').value}` : '';
   } catch (e) { $('report').textContent = 'Error: ' + e.message; throw e; } // stays on screen so it can be read
 });
 $('bShow').onclick = () => report(false); $('bMail').onclick = () => report(true);
-$('bRem').onclick = () => run(async () => {
-  const d = await api({ action: 'config', config: settings() });
-  if (!d.saved) throw new Error('Update Code.gs and deploy a new version.');
-  $('msg').textContent = 'Reminders saved';
-});
+$('bRem').onclick = () => run(async () => { if (!linked()) throw new Error('Needs the Google Sheet link.'); await sync(); $('msg').textContent = 'Reminders saved'; });
 // only totals go to Gemini: no addresses, names or keys
 function summary() {
   const end = $('date').value, start = new Date(Date.parse(end) - 29 * 864e5).toISOString().slice(0, 10);
@@ -719,22 +771,29 @@ $('bAI').onclick = () => run(async () => {
 $('bWal').onclick = () => {
   if ($('wbal').value === '') return $('msg').textContent = 'Type the balance first. It can be a minus number.';
   const at = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace('T', ' ');
-  localStorage.setItem('rh_wallet_' + $('wapp').value, JSON.stringify({ bal: Math.abs(num('wbal')) * Number($('wsign').value || 1), at }));
+  localStorage.setItem('rh_wallet_' + $('wapp').value, JSON.stringify({ seen: rows.filter(r => r.date >= at.slice(0, 10)).map(r => r.key), bal: Math.abs(num('wbal')) * Number($('wsign').value || 1), at }));
   $('wbal').value = ''; render(); $('msg').textContent = 'Wallet balance set';
 };
-$('bNewPass').onclick = () => {
-  if (!confirm('Did you just start a new Uber pass? Counting starts from now.')) return;
-  localStorage.setItem('rh_newpass', new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace('T', ' ')); render();
-};
+$('bNewPass').onclick = () => { if (confirm('Buy the pass chosen on Add trip? Its full fee comes off the Uber wallet.')) $('bPass').onclick(); };
 $('bSvc').onclick = () => {
   if (!lastMeter()) return $('msg').textContent = 'Save a meter reading first.';
   if (!confirm(`Service done today at ${lastMeter()} km?`)) return;
   $('lastsvc').value = lastMeter(); $('svcdate').value = now.slice(0, 10); $('nextdate').value = '';
   for (const id of ['lastsvc', 'svcdate', 'nextdate']) localStorage.setItem('rh_' + id, $(id).value);
-  render(); $('bRem').onclick();
+  render();
 };
+$('km').oninput = $('earnings').oninput = hire;
+$('fcost').oninput = () => { $('flit').value = num('price') > 0 ? (num('fcost') / num('price')).toFixed(2) : ''; };
+$('split').onchange = analyse;
+$('bCash').onclick = () => run(async () => {
+  const amount = num('xamt'), kind = $('xkind').value;
+  if (amount <= 0) throw new Error('Type the amount.');
+  rows = (await (kind === 'Uber' || kind === 'PickMe' ? addMoney('topup', kind, amount, 'Topup') : addMoney('expense', 'Uber', amount, kind))).rows;
+  $('xamt').value = ''; render(); $('msg').textContent = 'Saved';
+});
+$('dnote').onclick = () => pickDay(now.slice(0, 10));
 render();
-run(async () => { rows = (await api({ action: 'list' })).rows; $('msg').textContent = ''; render(); });
+run(async () => { rows = (await api({ action: 'list' })).rows; render(); trySync(); });
 document.addEventListener('gesturestart', e => e.preventDefault());
 navigator.serviceWorker?.register('sw.js').catch(() => {});
 </script></body></html>
